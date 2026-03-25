@@ -1,0 +1,119 @@
+1) Front End Development (40 mks)
+Qn1: Design and Implement a fully responsive homepage and product listing page for an e-commerce system using HTML5 and CSS3
+
+b) Your implementation must:
+Use semantic HTML5 elements.
+
+Apply CSS Flexbox and/or Grid layout.
+
+Follow a mobile-first responsive design approach.
+
+Include a navigation bar, product grid, and footer.
+
+Ensure consistent UI and UX design.
+
+c) Dynamic Rendering
+Using modern JavaScript (ES6+), implement dynamic rendering of products fetched from the backend API.
+
+NB: Your solution must demonstrate:
+
+Use of arrow functions.
+
+Use of ES6 modules (imports/exports).
+
+Destructuring and spread operator.
+
+Object-Oriented JavaScript (Classes).
+
+async/await for API calls.
+
+d) Interactive Features (10 mks)
+Implement the following interactive features on the client side:
+
+Add-to-Cart functionality with real-time cart update.
+
+Product search and filtering.
+
+Client-side form validation (login/register).
+
+Loading indicators for API requests.
+
+Notification messages for user actions.
+
+e) Frontend Optimization
+Optimize the frontend for performance and accessibility. Your implementation must include:
+
+Lazy loading of images.
+
+Minified CSS and JavaScript.
+
+Accessibility considerations (ARIA labels, alt attributes).
+
+Performance testing using Lighthouse.
+
+Evidence of optimization improvement.
+
+2) Backend Development
+a) RESTful API Design (10 mks)
+Design and implement a RESTful API for the E-Commerce System. The API must support:
+
+Product Management (CRUD operations).
+
+User Registration and Login.
+
+Cart Operations.
+
+Order Creation.
+
+Proper HTTP status codes and JSON responses.
+
+b) Database Schema
+Design a Relational database schema for the system. You are required to:
+
+Identify all necessary entities.
+
+Create tables for users, products, categories, orders, order_items, and cart.
+
+Define primary and foreign keys.
+
+Normalize the database up to 3rd Normal Form (3NF).
+
+Draw and submit an E-R diagram.
+
+3) Security and Advanced Features
+c) Authentication and Authorization (10 mks)
+Implement secure authentication and authorization. Your solution must:
+
+Hash user passwords securely.
+
+Implement token-based or session-based authentication.
+
+Restrict access to protected routes.
+
+Implement Role-Based Access Control (RBAC).
+
+Demonstrate secure login and logout mechanisms.
+
+d) Backend Security Practices
+Enhance the backend system with security-based practices. Implement protection against:
+
+SQL Injections.
+
+Cross-Site Scripting (XSS).
+
+Cross-Site Request Forgery (CSRF).
+
+Improper CORS configuration.
+
+Improper input validation.
+
+NB: Provide an explanation of how each threat is mitigated.
+
+4) Advanced Features
+Implement any of the 3 advanced features:
+
+Payment integration.
+
+Product reviews and ratings.
+
+Wishlist functionality.

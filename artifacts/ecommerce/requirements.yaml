@@ -1,0 +1,17 @@
+packages:
+  "framer-motion": "For page transitions and scroll animations"
+  "react-hook-form": "For form state management"
+  "@hookform/resolvers": "For Zod form validation"
+  "date-fns": "For formatting order dates"
+
+images:
+  - path: "artifacts/ecommerce/public/images/hero-bg.png"
+    description: "Modern minimalist e-commerce hero background, soft warm lighting, abstract geometric shapes in terracotta and sand tones, high-end editorial style"
+    aspect_ratio: "16:9"
+  - path: "artifacts/ecommerce/public/images/promo-1.png"
+    description: "High-end lifestyle photography, minimal composition, soft warm shadows, focusing on organic textures and materials"
+    aspect_ratio: "4:3"
+
+notes:
+  - "The API client hooks are generated and imported from @workspace/api-client-react"
+  - "The custom-fetch file uses setAuthTokenGetter for injecting the JWT from localStorage"
