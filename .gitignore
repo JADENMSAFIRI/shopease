@@ -47,3 +47,14 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Large archive files
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+# Large files (>50MB)
+*.iso
+*.dmg
+*.img
