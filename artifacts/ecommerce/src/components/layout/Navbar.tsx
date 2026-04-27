@@ -5,17 +5,25 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { CurrencySelector } from "@/components/CurrencySelector";
+import { SearchBar } from "@/components/SearchBar";
 
 export function Navbar() {
   const [location] = useLocation();
   const { user, isAuthenticated, logout } = useAuth();
   
   const { data: cart } = useGetCart({
-    query: { enabled: isAuthenticated }
+    query: { 
+      enabled: isAuthenticated,
+      queryKey: ['cart']
+    }
   });
   
   const { data: wishlist } = useGetWishlist({
-    query: { enabled: isAuthenticated }
+    query: { 
+      enabled: isAuthenticated,
+      queryKey: ['wishlist']
+    }
   });
 
   const cartItemCount = cart?.itemCount || 0;
@@ -42,6 +50,7 @@ export function Navbar() {
             <SheetContent side="left" className="w-[300px] sm:w-[400px]">
               <div className="flex flex-col gap-6 pt-10">
                 <Link href="/" className="font-display text-2xl font-bold text-primary">ShopEase</Link>
+                <SearchBar className="flex md:hidden" />
                 <div className="flex flex-col gap-4">
                   <NavLinks />
                 </div>
@@ -59,9 +68,8 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-4">
-          <Button variant="ghost" size="icon" className="hidden sm:flex text-foreground">
-            <Search className="h-5 w-5" />
-          </Button>
+          <CurrencySelector variant="compact" className="hidden sm:flex" />
+          <SearchBar className="hidden sm:flex" />
 
           {isAuthenticated ? (
             <>

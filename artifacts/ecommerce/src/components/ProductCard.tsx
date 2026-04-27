@@ -7,6 +7,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
+import { useCurrency } from "@/hooks/use-currency";
+import { useExchangeRates } from "@/services/exchange-rates";
+import { formatCurrency } from "@/lib/currency";
 
 interface ProductCardProps {
   product: Product;
@@ -17,9 +20,14 @@ export function ProductCard({ product }: ProductCardProps) {
   const { isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
+  const { currency } = useCurrency();
+  const { convertCurrency, isLoading: isRatesLoading } = useExchangeRates();
 
   const { data: wishlist } = useGetWishlist({
-    query: { enabled: isAuthenticated }
+    query: { 
+      enabled: isAuthenticated,
+      queryKey: ['wishlist']
+    }
   });
   
   const isInWishlist = wishlist?.some(item => item.productId === product.id);
@@ -115,7 +123,16 @@ export function ProductCard({ product }: ProductCardProps) {
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between">
           <h3 className="font-medium text-foreground line-clamp-1">{product.name}</h3>
-          <span className="font-semibold text-primary">${product.price.toFixed(2)}</span>
+          <span className="font-semibold text-primary">
+            {isRatesLoading ? (
+              `$${product.price.toFixed(2)}`
+            ) : (
+              formatCurrency(
+                convertCurrency(Number(product.price), 'USD', currency.code),
+                currency
+              )
+            )}
+          </span>
         </div>
         <div className="flex items-center text-sm text-muted-foreground">
           <Star className="mr-1 h-3.5 w-3.5 fill-accent text-accent" />

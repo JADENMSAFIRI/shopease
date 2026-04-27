@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, useLocation } from "wouter";
 import { Star, Truck, RefreshCw, Heart, Plus, Minus, ShieldCheck } from "lucide-react";
-import { useGetProduct, useAddToCart, useAddToWishlist, useGetWishlist, getGetCartQueryKey, getGetWishlistQueryKey } from "@workspace/api-client-react";
+import { useGetProduct, useAddToCart, useAddToWishlist, useGetWishlist, getGetCartQueryKey, getGetWishlistQueryKey, useGetProductReviews, useCreateReview } from "@workspace/api-client-react";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -9,6 +9,11 @@ import { useAuth } from "@/hooks/use-auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import { useCurrency } from "@/hooks/use-currency";
+import { useExchangeRates } from "@/services/exchange-rates";
+import { formatCurrency } from "@/lib/currency";
+import { ReviewForm } from "@/components/ReviewForm";
+import { ReviewCard } from "@/components/ReviewCard";
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -16,11 +21,24 @@ export default function ProductDetail() {
   const { toast } = useToast();
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
+  const { currency } = useCurrency();
+  const { convertCurrency, isLoading: isRatesLoading } = useExchangeRates();
   
   const [quantity, setQuantity] = useState(1);
 
   const { data: product, isLoading, isError } = useGetProduct(Number(id));
-  const { data: wishlist } = useGetWishlist({ query: { enabled: isAuthenticated } });
+  const { data: wishlist } = useGetWishlist({ 
+    query: { 
+      enabled: isAuthenticated,
+      queryKey: ['wishlist']
+    }
+  });
+  const { data: reviews, isLoading: reviewsLoading } = useGetProductReviews(Number(id), {
+    query: { 
+      enabled: !!Number(id),
+      queryKey: ['reviews', Number(id)]
+    }
+  });
   
   const isInWishlist = wishlist?.some(item => item.productId === Number(id));
 
@@ -101,7 +119,16 @@ export default function ProductDetail() {
             </h1>
             
             <div className="mt-4 flex items-center gap-4">
-              <p className="text-2xl font-semibold text-foreground">${product.price.toFixed(2)}</p>
+              <p className="text-2xl font-semibold text-foreground">
+                {isRatesLoading ? (
+                  `$${product.price.toFixed(2)}`
+                ) : (
+                  formatCurrency(
+                    convertCurrency(Number(product.price), 'USD', currency.code),
+                    currency
+                  )
+                )}
+              </p>
               <div className="flex items-center gap-1 bg-secondary/50 px-2 py-1 rounded-full text-sm">
                 <Star className="h-4 w-4 fill-accent text-accent" />
                 <span className="font-medium">{product.averageRating?.toFixed(1) || "5.0"}</span>
@@ -177,26 +204,49 @@ export default function ProductDetail() {
 
         {/* Reviews Section */}
         <div className="mt-24 pt-16 border-t border-border/50">
-          <h2 className="font-display text-3xl font-bold">Customer Reviews</h2>
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-12">
-            <div>
-              {product.reviews?.length ? (
+          <h2 className="font-display text-3xl font-bold mb-8">Customer Reviews</h2>
+          
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            {/* Review Form */}
+            <div className="lg:col-span-1">
+              <ReviewForm 
+                productId={Number(id)} 
+                onSuccess={() => {
+                  queryClient.invalidateQueries({ queryKey: ['reviews', Number(id)] });
+                }}
+              />
+            </div>
+
+            {/* Reviews List */}
+            <div className="lg:col-span-2">
+              {reviewsLoading ? (
                 <div className="space-y-8">
-                  {product.reviews.map((review) => (
-                    <div key={review.id} className="border-b border-border/50 pb-8 last:border-0">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="animate-pulse">
                       <div className="flex items-center gap-2 mb-2">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star key={i} className={cn("h-4 w-4", i < review.rating ? "fill-accent text-accent" : "text-muted")} />
-                        ))}
+                        <div className="flex gap-1">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <div key={i} className="h-4 w-4 bg-gray-200 rounded"></div>
+                          ))}
+                        </div>
+                        <div className="h-4 w-24 bg-gray-200 rounded"></div>
                       </div>
-                      <p className="text-sm font-semibold">{review.user?.name}</p>
-                      <p className="text-xs text-muted-foreground mb-3">{format(new Date(review.createdAt), "MMMM d, yyyy")}</p>
-                      <p className="text-foreground/80">{review.comment}</p>
+                      <div className="h-3 w-32 bg-gray-200 rounded mb-1"></div>
+                      <div className="h-16 w-full bg-gray-200 rounded mb-3"></div>
                     </div>
                   ))}
                 </div>
+              ) : reviews && reviews.length > 0 ? (
+                <div className="space-y-8">
+                  {reviews.map((review) => (
+                    <ReviewCard key={review.id} review={review} />
+                  ))}
+                </div>
               ) : (
-                <p className="text-muted-foreground">No reviews yet. Be the first to review this product!</p>
+                <div className="text-center py-12">
+                  <p className="text-muted-foreground text-lg">No reviews yet.</p>
+                  <p className="text-muted-foreground">Be the first to review this product!</p>
+                </div>
               )}
             </div>
           </div>

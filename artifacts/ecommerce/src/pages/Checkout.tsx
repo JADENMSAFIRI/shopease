@@ -12,6 +12,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
+import { useCurrency } from "@/hooks/use-currency";
+import { useExchangeRates } from "@/services/exchange-rates";
+import { formatCurrency } from "@/lib/currency";
 
 const checkoutSchema = z.object({
   fullName: z.string().min(2, "Name is required"),
@@ -26,9 +29,14 @@ export default function Checkout() {
   const { toast } = useToast();
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
+  const { currency } = useCurrency();
+  const { convertCurrency, isLoading: isRatesLoading } = useExchangeRates();
 
   const { data: cart } = useGetCart({
-    query: { enabled: isAuthenticated }
+    query: { 
+      enabled: isAuthenticated,
+      queryKey: ['cart']
+    }
   });
 
   const { mutate: createOrder, isPending } = useCreateOrder({
@@ -154,7 +162,11 @@ export default function Checkout() {
                       Payments are secure and encrypted
                     </div>
                     <Button type="submit" size="lg" className="w-full h-14 rounded-full text-base shadow-lg" disabled={isPending}>
-                      {isPending ? "Processing..." : `Place Order • $${cart.total.toFixed(2)}`}
+                      {isPending ? "Processing..." : `Place Order • ${
+                        isRatesLoading ? 
+                          `$${cart.total.toFixed(2)}` : 
+                          formatCurrency(convertCurrency(Number(cart.total), 'USD', currency.code), currency)
+                      }`}
                     </Button>
                   </div>
                 </form>
@@ -175,7 +187,15 @@ export default function Checkout() {
                       <p className="font-medium">{item.product?.name}</p>
                       <p className="text-muted-foreground">Qty: {item.quantity}</p>
                     </div>
-                    <div className="font-medium">${((item.product?.price || 0) * item.quantity).toFixed(2)}</div>
+                    <div className="font-medium">
+                      {isRatesLoading ? 
+                        `$${((item.product?.price || 0) * item.quantity).toFixed(2)}` : 
+                        formatCurrency(
+                          convertCurrency((item.product?.price || 0) * item.quantity, 'USD', currency.code),
+                          currency
+                        )
+                      }
+                    </div>
                   </div>
                 ))}
               </div>
@@ -183,7 +203,12 @@ export default function Checkout() {
               <div className="space-y-3 text-sm pt-6 border-t border-border/50">
                 <div className="flex justify-between text-muted-foreground">
                   <span>Subtotal</span>
-                  <span>${cart.total.toFixed(2)}</span>
+                  <span>
+                    {isRatesLoading ? 
+                      `$${cart.total.toFixed(2)}` : 
+                      formatCurrency(convertCurrency(Number(cart.total), 'USD', currency.code), currency)
+                    }
+                  </span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Shipping</span>
@@ -191,7 +216,12 @@ export default function Checkout() {
                 </div>
                 <div className="flex justify-between text-lg font-bold text-foreground pt-4 border-t border-border/50">
                   <span>Total</span>
-                  <span className="text-primary">${cart.total.toFixed(2)}</span>
+                  <span className="text-primary">
+                    {isRatesLoading ? 
+                      `$${cart.total.toFixed(2)}` : 
+                      formatCurrency(convertCurrency(Number(cart.total), 'USD', currency.code), currency)
+                    }
+                  </span>
                 </div>
               </div>
             </div>

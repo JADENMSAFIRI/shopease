@@ -23,10 +23,9 @@ export default function Login() {
     mutation: {
       onSuccess: (data) => {
         localStorage.setItem("token", data.token);
-        queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() }).then(() => {
-          setLocation("/");
-          toast({ title: "Welcome back!" });
-        });
+        queryClient.setQueryData(getGetMeQueryKey(), data.user);
+        setLocation("/");
+        toast({ title: "Welcome back!" });
       },
       onError: () => {
         toast({ title: "Login failed", description: "Invalid email or password", variant: "destructive" });

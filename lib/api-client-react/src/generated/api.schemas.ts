@@ -82,6 +82,15 @@ export type ReviewUser = {
   name: string;
 };
 
+export interface ReviewReaction {
+  id: number;
+  userId: number;
+  reviewId: number;
+  type: number;
+  user?: ReviewUser;
+  createdAt: string;
+}
+
 export interface Review {
   id: number;
   userId: number;
@@ -93,6 +102,7 @@ export interface Review {
   rating: number;
   comment?: string;
   user?: ReviewUser;
+  reactions?: ReviewReaction[];
   createdAt: string;
 }
 

@@ -5,14 +5,22 @@ import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
+import { useCurrency } from "@/hooks/use-currency";
+import { useExchangeRates } from "@/services/exchange-rates";
+import { formatCurrency } from "@/lib/currency";
 
 export default function Cart() {
   const [, setLocation] = useLocation();
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
+  const { currency } = useCurrency();
+  const { convertCurrency, isLoading: isRatesLoading } = useExchangeRates();
 
   const { data: cart, isLoading } = useGetCart({
-    query: { enabled: isAuthenticated }
+    query: { 
+      enabled: isAuthenticated,
+      queryKey: ['cart']
+    }
   });
 
   const { mutate: updateItem } = useUpdateCartItem({
@@ -87,7 +95,16 @@ export default function Cart() {
                       <Link href={`/products/${item.productId}`} className="font-semibold hover:text-primary transition-colors text-lg">
                         {item.product?.name}
                       </Link>
-                      <p className="text-primary font-medium">${item.product?.price.toFixed(2)}</p>
+                      <p className="text-primary font-medium">
+                      {isRatesLoading ? (
+                        `$${item.product?.price.toFixed(2)}`
+                      ) : (
+                        formatCurrency(
+                          convertCurrency(Number(item.product?.price || 0), 'USD', currency.code),
+                          currency
+                        )
+                      )}
+                    </p>
                     </div>
                     
                     <div className="flex items-center justify-between sm:justify-end gap-6 mt-4 sm:mt-0 w-full sm:w-auto">
@@ -116,7 +133,16 @@ export default function Cart() {
               <div className="space-y-4 text-sm mb-6">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal ({cart.itemCount} items)</span>
-                  <span className="font-medium">${cart.total.toFixed(2)}</span>
+                  <span className="font-medium">
+                    {isRatesLoading ? (
+                      `$${cart.total.toFixed(2)}`
+                    ) : (
+                      formatCurrency(
+                        convertCurrency(Number(cart.total), 'USD', currency.code),
+                        currency
+                      )
+                    )}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Shipping</span>
@@ -130,7 +156,16 @@ export default function Cart() {
               
               <div className="border-t border-border/50 pt-4 mb-8 flex justify-between items-center">
                 <span className="font-bold text-lg">Total</span>
-                <span className="font-display font-bold text-2xl text-primary">${cart.total.toFixed(2)}</span>
+                <span className="font-display font-bold text-2xl text-primary">
+                  {isRatesLoading ? (
+                    `$${cart.total.toFixed(2)}`
+                  ) : (
+                    formatCurrency(
+                      convertCurrency(Number(cart.total), 'USD', currency.code),
+                      currency
+                    )
+                  )}
+                </span>
               </div>
               
               <Link href="/checkout">
